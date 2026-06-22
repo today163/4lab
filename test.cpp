@@ -230,12 +230,32 @@ TEST(ConcatGeneratorTest, GetOmegaNFromSecond) {
     EXPECT_EQ(concat.Get(idx3), fib2.Get(5));
 }
 
-TEST(ConcatGeneratorTest, GetOmegaGreaterThrows) {
+TEST(ConcatGeneratorTest, GetOmegaSquaredThrowsForFibonacciSecond) {
     FibonacciGenerator<int> fib1(10);
     FibonacciGenerator<int> fib2(10);
     ConcatGenerator<int> concat(&fib1, &fib2);
     Ordinal idx(2, 0);
     EXPECT_THROW(concat.Get(idx), IndexOutOfRange);
+}
+
+TEST(ConcatGeneratorTest, NestedConcatWithOmegaTimesTwo) {
+    FibonacciGenerator<int> fib1(10);
+    FibonacciGenerator<int> fib2(10);
+    FibonacciGenerator<int> fib3(10);
+    ConcatGenerator<int> inner(&fib2, &fib3);
+    ConcatGenerator<int> outer(&fib1, &inner);
+    EXPECT_EQ(outer.Get(0), 1);
+    EXPECT_EQ(outer.Get(5), 8);
+    Ordinal omega(1, 0);
+    EXPECT_EQ(outer.Get(omega), fib2.Get(0));
+    Ordinal omegaPlus2(1, 2);
+    EXPECT_EQ(outer.Get(omegaPlus2), fib2.Get(2));
+    Ordinal omegaTimes2(2, 0);
+    EXPECT_EQ(outer.Get(omegaTimes2), fib3.Get(0));
+    Ordinal omegaTimes2Plus3(2, 3);
+    EXPECT_EQ(outer.Get(omegaTimes2Plus3), fib3.Get(3));
+    Ordinal omegaTimes3(3, 0);
+    EXPECT_THROW(outer.Get(omegaTimes3), IndexOutOfRange);
 }
 
 TEST(ConcatGeneratorTest, NegativeIndexThrows) {
@@ -308,8 +328,8 @@ TEST(LazySequenceTest, Concat) {
     EXPECT_EQ(concat->Get(omega), fib2.Get(0));
     Ordinal omega2(1, 2);
     EXPECT_EQ(concat->Get(omega2), fib2.Get(2));
-    Ordinal omega2_0(2, 0);
-    EXPECT_THROW(concat->Get(omega2_0), IndexOutOfRange);
+    Ordinal omegaTimes2(2, 0);
+    EXPECT_THROW(concat->Get(omegaTimes2), IndexOutOfRange);
     delete concat;
 }
 

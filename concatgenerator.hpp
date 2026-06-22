@@ -17,7 +17,6 @@ public:
     const T& Get(int index) override {
         if (index < 0)
             throw IndexOutOfRange("ConcatGenerator::Get: negative index");
-
         return first->Get(index);
     }
 
@@ -28,12 +27,8 @@ public:
 
         if (index.GetOmegaPart() == 0) {
             return first->Get(index.GetFinitePart());
-        } 
-        else if (index.GetOmegaPart() == 1) {
-            return second->Get(index.GetFinitePart());
-        } 
-        else {
-            throw IndexOutOfRange("ConcatGenerator::Get: index out of range");
+        } else {
+            return second->Get(Ordinal(index.GetOmegaPart() - 1, index.GetFinitePart()));
         }
     }
 
